@@ -47,8 +47,8 @@ def _tokens(text: str) -> list[str]:
     return [token for token in re.split(r"[^a-z0-9]+", text.lower()) if token]
 
 
-def _openverse_request(url: str, retries: int = 1, base_delay: float = 1.0) -> dict[str, Any]:
-    """Fetch Openverse with fast fail on HTTP 429 so demo seeds can take over."""
+def _openverse_request(url: str, retries: int = 2, base_delay: float = 3.0) -> dict[str, Any]:
+    """Fetch Openverse with retry on HTTP 429 so individual queries can recover."""
     last_error: Exception | None = None
     for attempt in range(retries):
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
@@ -59,8 +59,8 @@ def _openverse_request(url: str, retries: int = 1, base_delay: float = 1.0) -> d
             last_error = exc
             if exc.code == 429:
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
-                delay = float(retry_after) if retry_after and str(retry_after).isdigit() else base_delay
-                time.sleep(min(delay, 10))
+                delay = float(retry_after) if retry_after and str(retry_after).isdigit() else base_delay * (attempt + 1)
+                time.sleep(min(delay, 20))
                 continue
             raise SourceError(f"Openverse request failed: HTTP {exc.code}") from exc
         except Exception as exc:

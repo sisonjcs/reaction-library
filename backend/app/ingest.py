@@ -184,7 +184,7 @@ def run_job(job_id: int, options: dict[str, Any]) -> None:
     try:
         conn.execute("UPDATE jobs SET status = 'running', started_at = ? WHERE id = ?", (utcnow(), job_id))
         conn.commit()
-        stats = {"found": 0, "added": 0, "skipped_duplicate": 0, "errors": 0, "processed": 0}
+        stats = {"found": 0, "added": 0, "skipped_duplicate": 0, "errors": 0, "processed": 0, "providers": {}}
         categories = list_categories()
         providers_rows = list_providers()
         if options.get("category_ids"):
@@ -195,16 +195,19 @@ def run_job(job_id: int, options: dict[str, Any]) -> None:
             providers_rows = [row for row in providers_rows if row["id"] in selected_providers]
         providers_rows = [row for row in providers_rows if row["enabled"]]
         providers = [_provider_from_row(row) for row in providers_rows]
+        for provider in providers:
+            stats["providers"][provider.name] = {"found": 0, "errors": 0}
         per_query = max(1, min(int(options.get("per_query", 12)), 20))
         max_new = max(1, min(int(options.get("max_new", 240)), 1000))
         seen: set[str] = set()
-        failed_providers: set[str] = set()
-        provider_delay = 0.2  # seconds between provider queries to be polite
+        provider_delay = 0.3
+        provider_consecutive_failures: dict[str, int] = {}
+        max_consecutive_failures = 3
 
         for category in categories:
             queries = category.get("queries") or []
             for provider in providers:
-                if provider.name in failed_providers:
+                if provider_consecutive_failures.get(provider.name, 0) >= max_consecutive_failures:
                     continue
                 for query in queries:
                     if stats["added"] >= max_new:
@@ -213,15 +216,22 @@ def run_job(job_id: int, options: dict[str, Any]) -> None:
                         results = provider.search(query, limit=per_query)
                     except SourceError as exc:
                         stats["errors"] += 1
-                        # Mark the provider as failed for the rest of this job so we
-                        # don't keep hammering a rate-limited or broken source.
-                        failed_providers.add(provider.name)
+                        stats["providers"][provider.name]["errors"] += 1
+                        provider_consecutive_failures[provider.name] = (
+                            provider_consecutive_failures.get(provider.name, 0) + 1
+                        )
+                        # Only stop querying this provider after several consecutive failures.
                         continue
                     except Exception as exc:
                         stats["errors"] += 1
-                        failed_providers.add(provider.name)
+                        stats["providers"][provider.name]["errors"] += 1
+                        provider_consecutive_failures[provider.name] = (
+                            provider_consecutive_failures.get(provider.name, 0) + 1
+                        )
                         continue
+                    provider_consecutive_failures[provider.name] = 0
                     stats["found"] += len(results)
+                    stats["providers"][provider.name]["found"] += len(results)
                     for candidate in sorted_candidates(results, query):
                         if stats["added"] >= max_new:
                             break

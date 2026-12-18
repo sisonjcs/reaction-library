@@ -1,7 +1,7 @@
 param($BuildFrontend = $false)
 Set-Location $PSScriptRoot
 
-Write-Host "Reaction Library — starting ..." -ForegroundColor Cyan
+Write-Host "Reaction Library - starting ..." -ForegroundColor Cyan
 
 if ($BuildFrontend -or !(Test-Path frontend\dist\index.html)) {
     Write-Host "Building frontend..." -ForegroundColor Yellow

@@ -35,7 +35,7 @@ def main() -> None:
         webbrowser.open(local_url)
     except Exception:
         pass
-    uvicorn.run("app.main:app", host=HOST, port=PORT, reload=False)
+    uvicorn.run("backend.app.main:app", host=HOST, port=PORT, reload=False)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+# Optional local vision models (CPU or CUDA). The app runs with the heuristic
+# fallback without these, but real captioning/embeddings need them.
+torch>=2.4
+transformers>=4.44

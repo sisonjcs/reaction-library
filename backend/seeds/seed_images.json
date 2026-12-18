@@ -1,0 +1,203 @@
+{
+  "images": [
+    {
+      "filename": "laugh-01.webp",
+      "title": "Demo: Laugh",
+      "keywords": [
+        "funny",
+        "reaction",
+        "laugh",
+        "comedy",
+        "meme"
+      ],
+      "category": "Laugh / funny",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "laugh-02.webp",
+      "title": "Demo: Smirk",
+      "keywords": [
+        "dry",
+        "smirk",
+        "funny",
+        "reaction"
+      ],
+      "category": "Laugh / funny",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "cringe-01.webp",
+      "title": "Demo: Cringe",
+      "keywords": [
+        "cringe",
+        "awkward",
+        "embarrassed",
+        "face"
+      ],
+      "category": "Cringe / awkward",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "cringe-02.webp",
+      "title": "Demo: Awkward",
+      "keywords": [
+        "awkward",
+        "silence",
+        "awkward",
+        "photo"
+      ],
+      "category": "Cringe / awkward",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "shock-01.webp",
+      "title": "Demo: Shock",
+      "keywords": [
+        "shocked",
+        "disbelief",
+        "surprised",
+        "face"
+      ],
+      "category": "Shock / disbelief",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "shock-02.webp",
+      "title": "Demo: Disbelief",
+      "keywords": [
+        "mind",
+        "blown",
+        "surprised",
+        "reaction"
+      ],
+      "category": "Shock / disbelief",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "party-01.webp",
+      "title": "Demo: Celebration",
+      "keywords": [
+        "celebration",
+        "excited",
+        "cheering",
+        "happy"
+      ],
+      "category": "Celebration / excitement",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "party-02.webp",
+      "title": "Demo: Excitement",
+      "keywords": [
+        "excited",
+        "party",
+        "energy",
+        "reaction"
+      ],
+      "category": "Celebration / excitement",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "sad-01.webp",
+      "title": "Demo: Sympathy",
+      "keywords": [
+        "sympathetic",
+        "sad",
+        "comforting",
+        "face"
+      ],
+      "category": "Sympathy / sad",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "sad-02.webp",
+      "title": "Demo: Sad",
+      "keywords": [
+        "sad",
+        "quiet",
+        "comforting",
+        "reaction"
+      ],
+      "category": "Sympathy / sad",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "sarcasm-01.webp",
+      "title": "Demo: Deadpan",
+      "keywords": [
+        "sarcastic",
+        "deadpan",
+        "unimpressed",
+        "dry"
+      ],
+      "category": "Sarcastic / deadpan",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "rage-01.webp",
+      "title": "Demo: Frustration",
+      "keywords": [
+        "frustrated",
+        "rage",
+        "annoyed",
+        "angry",
+        "face"
+      ],
+      "category": "Frustration / rage",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "relatable-01.webp",
+      "title": "Demo: Relatable",
+      "keywords": [
+        "relatable",
+        "approval",
+        "this",
+        "is",
+        "me",
+        "amused"
+      ],
+      "category": "Approval / relatable",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "confusion-01.webp",
+      "title": "Demo: Confusion",
+      "keywords": [
+        "confused",
+        "puzzled",
+        "questioning",
+        "huh"
+      ],
+      "category": "Confusion / puzzled",
+      "width": 720,
+      "height": 540
+    },
+    {
+      "filename": "disappointed-01.webp",
+      "title": "Demo: Disappointment",
+      "keywords": [
+        "disappointed",
+        "rolled",
+        "eyes",
+        "exasperated"
+      ],
+      "category": "Disappointment / rolled eyes",
+      "width": 720,
+      "height": 540
+    }
+  ]
+}

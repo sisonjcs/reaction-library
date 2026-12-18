@@ -1,0 +1,12 @@
+data/
+node_modules/
+frontend/dist/
+frontend/node_modules/
+*.pyc
+__pycache__/
+*.log
+.env
+.DS_Store
+Thumbs.db
+.token
+secrets.json

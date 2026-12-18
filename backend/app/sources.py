@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import http.client
 import json
 import math
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
@@ -12,6 +15,9 @@ from typing import Any, Iterable
 from .config import SEED_DIR
 
 USER_AGENT = "ReactionLibrary/1.0 (personal use; local tool)"
+OPENVERSE_BASE = "https://api.openverse.org/v1/images/"
+MAX_REQUESTS_PER_WINDOW = 5
+RATE_WINDOW_SECONDS = 60
 
 
 @dataclass
@@ -33,8 +39,37 @@ class SourceError(RuntimeError):
     pass
 
 
+class RateLimitedError(SourceError):
+    """Raised when a provider returns HTTP 429 Too Many Requests."""
+
+
 def _tokens(text: str) -> list[str]:
     return [token for token in re.split(r"[^a-z0-9]+", text.lower()) if token]
+
+
+def _openverse_request(url: str, retries: int = 1, base_delay: float = 1.0) -> dict[str, Any]:
+    """Fetch Openverse with fast fail on HTTP 429 so demo seeds can take over."""
+    last_error: Exception | None = None
+    for attempt in range(retries):
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=15) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code == 429:
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                delay = float(retry_after) if retry_after and str(retry_after).isdigit() else base_delay
+                time.sleep(min(delay, 10))
+                continue
+            raise SourceError(f"Openverse request failed: HTTP {exc.code}") from exc
+        except Exception as exc:
+            last_error = exc
+            if attempt < retries - 1:
+                time.sleep(base_delay)
+                continue
+            raise SourceError(f"Openverse request failed: {exc}") from exc
+    raise RateLimitedError(f"Openverse rate-limited after {retries} attempts: {last_error}")
 
 
 class OpenverseProvider:
@@ -48,11 +83,13 @@ class OpenverseProvider:
             "page_size": str(limit),
             "mature": "false",
         }
-        url = "https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(params)
-        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        url = OPENVERSE_BASE + "?" + urllib.parse.urlencode(params)
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                payload = json.load(response)
+            payload = _openverse_request(url)
+        except RateLimitedError as exc:
+            raise SourceError(str(exc)) from exc
+        except SourceError:
+            raise
         except Exception as exc:
             raise SourceError(f"Openverse request failed: {exc}") from exc
 

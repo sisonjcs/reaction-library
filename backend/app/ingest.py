@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import traceback
 from pathlib import Path
 from typing import Any
@@ -197,10 +198,14 @@ def run_job(job_id: int, options: dict[str, Any]) -> None:
         per_query = max(1, min(int(options.get("per_query", 12)), 20))
         max_new = max(1, min(int(options.get("max_new", 240)), 1000))
         seen: set[str] = set()
+        failed_providers: set[str] = set()
+        provider_delay = 0.2  # seconds between provider queries to be polite
 
         for category in categories:
             queries = category.get("queries") or []
             for provider in providers:
+                if provider.name in failed_providers:
+                    continue
                 for query in queries:
                     if stats["added"] >= max_new:
                         break
@@ -208,13 +213,13 @@ def run_job(job_id: int, options: dict[str, Any]) -> None:
                         results = provider.search(query, limit=per_query)
                     except SourceError as exc:
                         stats["errors"] += 1
-                        conn.execute("UPDATE jobs SET error = ? WHERE id = ?", (str(exc)[:500], job_id))
-                        conn.commit()
+                        # Mark the provider as failed for the rest of this job so we
+                        # don't keep hammering a rate-limited or broken source.
+                        failed_providers.add(provider.name)
                         continue
                     except Exception as exc:
                         stats["errors"] += 1
-                        conn.execute("UPDATE jobs SET error = ? WHERE id = ?", (str(exc)[:500], job_id))
-                        conn.commit()
+                        failed_providers.add(provider.name)
                         continue
                     stats["found"] += len(results)
                     for candidate in sorted_candidates(results, query):
@@ -233,10 +238,10 @@ def run_job(job_id: int, options: dict[str, Any]) -> None:
                             _process_candidate(conn, candidate, categories, stats)
                         except Exception as exc:
                             stats["errors"] += 1
-                            conn.execute("UPDATE jobs SET error = ? WHERE id = ?", (str(exc)[:500], job_id))
                         conn.commit()
                         conn.execute("UPDATE jobs SET stats = ? WHERE id = ?", (json.dumps(stats), job_id))
                         conn.commit()
+                    time.sleep(provider_delay)
                 if stats["added"] >= max_new:
                     break
             if stats["added"] >= max_new:
